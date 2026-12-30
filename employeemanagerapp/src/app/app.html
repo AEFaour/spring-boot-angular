@@ -1,0 +1,323 @@
+<mat-toolbar class="toolbar">
+
+  <mat-icon>groups</mat-icon>
+
+  <span>Employee Manager</span>
+
+  <span class="spacer"></span>
+
+  <button mat-flat-button (click)="onOpenModal(null, 'add')">
+    <mat-icon>person_add</mat-icon>
+    Add Employee
+  </button>
+
+</mat-toolbar>
+
+<!-- Search employees -->
+
+<div class="search-container">
+
+  <mat-icon>search</mat-icon>
+
+  <input
+    type="search"
+    name="searchKey"
+    placeholder="Search employees..."
+    [ngModel]="searchKey()"
+    (ngModelChange)="searchEmployees($event)"
+  />
+
+</div>
+
+<!-- Employee list -->
+
+<div class="employee-container">
+
+  @for (employee of filteredEmployees(); track employee.id) {
+
+    <mat-card class="employee-card" appearance="outlined">
+
+      <mat-card-header>
+
+        <img mat-card-avatar
+             [src]="employee.imageUrl"
+             [alt]="employee.name" />
+
+        <mat-card-title>
+          {{ employee.name }}
+        </mat-card-title>
+
+        <mat-card-subtitle>
+          {{ employee.jobTitle }}
+        </mat-card-subtitle>
+
+      </mat-card-header>
+
+      <img class="employee-image"
+           [src]="employee.imageUrl"
+           [alt]="employee.name" />
+
+      <mat-card-content>
+
+        <p>
+          <mat-icon>person</mat-icon>
+          {{ employee.name }}
+        </p>
+
+        <p>
+          <mat-icon>work</mat-icon>
+          {{ employee.jobTitle }}
+        </p>
+
+        <p>
+          <mat-icon>email</mat-icon>
+          {{ employee.email }}
+        </p>
+
+        <p>
+          <mat-icon>phone</mat-icon>
+          {{ employee.phone }}
+        </p>
+
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+
+        <button mat-icon-button
+                aria-label="Edit employee"
+                (click)="onOpenModal(employee, 'edit')">
+
+          <mat-icon>edit</mat-icon>
+
+        </button>
+
+        <button mat-icon-button
+                class="delete-button"
+                aria-label="Delete employee"
+                (click)="onOpenModal(employee, 'delete')">
+
+          <mat-icon>delete</mat-icon>
+
+        </button>
+
+      </mat-card-actions>
+
+    </mat-card>
+
+  } @empty {
+
+    <p class="empty-message">No employees found.</p>
+
+  }
+
+</div>
+
+<!-- Add Employee Modal -->
+
+@if (modalMode() === 'add') {
+
+  <div class="modal-overlay">
+
+    <mat-card class="modal-card">
+
+      <mat-card-header>
+        <mat-card-title>Add Employee</mat-card-title>
+      </mat-card-header>
+
+      <form #addForm="ngForm"
+            (ngSubmit)="onAddEmployee(addForm)">
+
+        <mat-card-content class="form-container">
+
+          <label>Name</label>
+          <input type="text"
+                 name="name"
+                 placeholder="Full name"
+                 ngModel
+                 required />
+
+          <label>Email</label>
+          <input type="email"
+                 name="email"
+                 placeholder="Email address"
+                 ngModel
+                 email
+                 required />
+
+          <label>Job Title</label>
+          <input type="text"
+                 name="jobTitle"
+                 placeholder="Job title"
+                 ngModel
+                 required />
+
+          <label>Phone</label>
+          <input type="tel"
+                 name="phone"
+                 placeholder="Phone number"
+                 ngModel
+                 required />
+
+          <label>Image URL</label>
+          <input type="url"
+                 name="imageUrl"
+                 placeholder="Image URL"
+                 ngModel
+                 required />
+
+        </mat-card-content>
+
+        <mat-card-actions align="end">
+
+          <button mat-button
+                  type="button"
+                  (click)="onCloseModal()">
+            Cancel
+          </button>
+
+          <button mat-flat-button
+                  type="submit"
+                  [disabled]="addForm.invalid">
+            Save
+          </button>
+
+        </mat-card-actions>
+
+      </form>
+
+    </mat-card>
+
+  </div>
+
+}
+
+<!-- Update Employee Modal -->
+
+@if (modalMode() === 'edit') {
+
+  @if (editEmployee(); as employee) {
+
+    <div class="modal-overlay">
+
+      <mat-card class="modal-card">
+
+        <mat-card-header>
+          <mat-card-title>Edit Employee</mat-card-title>
+        </mat-card-header>
+
+        <form #editForm="ngForm"
+              (ngSubmit)="onUpdateEmployee(employee)">
+
+          <mat-card-content class="form-container">
+
+            <label>Name</label>
+            <input type="text"
+                   name="name"
+                   [(ngModel)]="employee.name"
+                   required />
+
+            <label>Email</label>
+            <input type="email"
+                   name="email"
+                   [(ngModel)]="employee.email"
+                   email
+                   required />
+
+            <label>Job Title</label>
+            <input type="text"
+                   name="jobTitle"
+                   [(ngModel)]="employee.jobTitle"
+                   required />
+
+            <label>Phone</label>
+            <input type="tel"
+                   name="phone"
+                   [(ngModel)]="employee.phone"
+                   required />
+
+            <label>Image URL</label>
+            <input type="url"
+                   name="imageUrl"
+                   [(ngModel)]="employee.imageUrl"
+                   required />
+
+          </mat-card-content>
+
+          <mat-card-actions align="end">
+
+            <button mat-button
+                    type="button"
+                    (click)="onCloseModal()">
+              Cancel
+            </button>
+
+            <button mat-flat-button
+                    type="submit"
+                    [disabled]="editForm.invalid">
+              Update
+            </button>
+
+          </mat-card-actions>
+
+        </form>
+
+      </mat-card>
+
+    </div>
+
+  }
+
+}
+
+<!-- Delete Employee Modal -->
+
+@if (modalMode() === 'delete') {
+
+  @if (deleteEmployee(); as employee) {
+
+    <div class="modal-overlay">
+
+      <mat-card class="modal-card">
+
+        <mat-card-header>
+
+          <mat-card-title>Delete Employee</mat-card-title>
+
+        </mat-card-header>
+
+        <mat-card-content>
+
+          <p>
+            Are you sure you want to delete
+            <strong>{{ employee.name }}</strong>?
+          </p>
+
+        </mat-card-content>
+
+        <mat-card-actions align="end">
+
+          <button mat-button
+                  (click)="onCloseModal()">
+            Cancel
+          </button>
+
+          <button mat-flat-button
+                  class="delete-confirm-button"
+                  (click)="onDeleteEmployee(employee.id)">
+
+            <mat-icon>delete</mat-icon>
+            Delete
+
+          </button>
+
+        </mat-card-actions>
+
+      </mat-card>
+
+    </div>
+
+  }
+
+}
+
+<router-outlet />
